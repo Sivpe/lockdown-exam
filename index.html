@@ -6767,6 +6767,7 @@ var BAKED_EXAMS = {
   "U45V": { code:"U45V", title:"Units 4–5 Vocabulary Quiz — Power Up 6", subject:"Power Up 6 · Units 4–5", subtitle:"Power Up 6 · Units 4–5 · Vocabulary · 50 questions · 25 minutes", mins:25, limit:3, size:50004, fileName:"Unit_4-5_Vocabulary_Quiz.html", baked:true },
   "A2T3": { code:"A2T3", title:"Cambridge A2 Test 3", subject:"Cambridge A2 Key for Schools", subtitle:"Cambridge A2 Key for Schools · Reading 30 · Listening 25 · Writing 30 · 90 minutes", mins:90, limit:3, size:7429401, fileName:"Test-3-Interactive-Trainer.html", baked:true, url:"exams/A2T3.html" },
   "A2T4": { code:"A2T4", title:"Cambridge A2 Test 4", subject:"Cambridge A2 Key for Schools", subtitle:"Cambridge A2 Key for Schools · Reading 30 · Listening 25 · Writing 30 · 90 minutes", mins:90, limit:3, size:19031556, fileName:"Test-4-Interactive-Trainer.html", baked:true, url:"exams/A2T4.html" },
+  "C1L1": { code:"C1L1", title:"C1 Listening Test 1", subject:"Cambridge C1 Advanced", subtitle:"Cambridge C1 Advanced · Listening · 30 questions · 40 minutes", mins:40, limit:3, size:21708696, fileName:"C1_Listening_Test_1.html", baked:true, url:"exams/C1L1.html" },
   "U2SW": { code:"U2SW", title:"Unit 2 Speaking and Writing Quiz", subject:"Go Beyond 4 · Unit 2", subtitle:"Go Beyond 4 · Unit 2 · Speaking 50 + Writing 50 · 30 minutes", mins:30, limit:3, size:65899, fileName:"Unit 2 Speaking and Writing Quiz.html", baked:true },
   "U2WG": { code:"U2WG", title:"Workbook Unit 2 Grammar Quiz", subject:"Go Beyond 4 · Workbook Unit 2", subtitle:"Go Beyond 4 · Workbook Unit 2 · Grammar · Form 80 + Use 20 · 30 minutes", mins:30, limit:3, size:81945, fileName:"Workbook Unit 2 Grammar Quiz.html", baked:true },
   "U5RV": { code:"U5RV", title:"Unit 5 Review Quiz — Power Up 6", subject:"Power Up 6 · Unit 5", subtitle:"Power Up 6 · Unit 5 · Review · 50 questions · 30 minutes", mins:30, limit:3, size:51348, fileName:"Unit_5_Review_Quiz.html", baked:true },
@@ -6917,7 +6918,7 @@ function dispatchExamResult(score, scoreMax, timeUsed){
    on this device only (persisted in localStorage) — fully reversible via
    "Restore sample exams" in the Teacher tab. Teacher-built MCQ exams live in
    EXAMS for the session and are removed outright from that list. */
-var BUILTIN_CODES = ["U2GQ","U2VR","U2LV","U45V","A2T3","A2T4","U2SW","U2WG","U5RV","U5WQ","U12R","U6MQ","U6M2"];
+var BUILTIN_CODES = ["U2GQ","U2VR","U2LV","U45V","A2T3","A2T4","U2SW","U2WG","U5RV","U5WQ","U12R","U6MQ","U6M2","C1L1"];
 var CUSTOM_CODES = {};
 var HIDDEN_KEY = "lockdownHiddenBuiltinCodes";
 var studentFileId = null; /* uploaded exam selected in the Student tab */
@@ -7105,7 +7106,8 @@ var REDO_PW_HASH = {
 ,
   "U12R": "aa0ecd900f58e33ad25ebfffed0f494354862897a81800df37324464f46aaa9b",
   "U6MQ": "1a818966e4eb6036851d1adb91bd0b8c8d1b9f9ae2ec2052ac37a111bd6bddff",
-  "U6M2": "208b82ccd6e594a7a7cd0f693377cca61faf985097cecb12a4ab65e63c37c40a"
+  "U6M2": "208b82ccd6e594a7a7cd0f693377cca61faf985097cecb12a4ab65e63c37c40a",
+  "C1L1": "a38aff7f3562945923b1f0a1527e59a4cb69124302beda4c0e24e1af009c1f8c"
 };
 var REDO_PW_SHOW = {
   "U2GQ": "NzhCSw==",
@@ -7121,7 +7123,8 @@ var REDO_PW_SHOW = {
 ,
   "U12R": "SFY5Mg==",
   "U6MQ": "WFA3Sw==",
-  "U6M2": "S1o5TQ=="
+  "U6M2": "S1o5TQ==",
+  "C1L1": "VVFSRA=="
 };
 var ATTEMPT_KEY = "lockdownAttemptsV1";
 function normName(n){ return String(n || "").trim().replace(/\s+/g, " ").toLowerCase(); }
@@ -7796,7 +7799,7 @@ function passNameToFrame(attempt){
       try{ inp.dispatchEvent(new win.Event("keyup", { bubbles:true })); }catch(e){}
       try{ inp.dispatchEvent(new win.Event("change", { bubbles:true })); }catch(e){}
     }
-    var btn=doc.querySelector('#startBtn');
+    var btn=doc.querySelector('#startBtn, #btn-start');
     if(btn && !btn.disabled){ btn.click(); }
     if(attempt < 3){
       setTimeout(function(){
