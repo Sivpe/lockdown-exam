@@ -10927,15 +10927,23 @@ var REDO_PW_SHOW = {
 };
 var ATTEMPT_KEY = "lockdownAttemptsV1";
 function normName(n){ return String(n || "").trim().replace(/\s+/g, " ").toLowerCase(); }
-function attemptKey(code, name){ return String(code || "").toUpperCase() + "|" + normName(name); }
+function attemptKey(code, name){ return String(code || "").toUpperCase(); } /* per-device lock since 2026-12-05: key is the exam code only, the name no longer matters */
+function findAttemptRec(all, code){
+  code = String(code || "").toUpperCase();
+  var direct = all[attemptKey(code)];
+  if(direct){ return direct; }
+  for(var k in all){ var r = all[k]; if(r && String(r.code || "").toUpperCase() === code){ return r; } } /* legacy name-keyed records */
+  return null;
+}
 function loadAttempts(){ try{ var raw = localStorage.getItem(ATTEMPT_KEY); var o = raw ? JSON.parse(raw) : {}; return (o && typeof o === "object") ? o : {}; }catch(e){ return {}; } }
 function saveAttempts(o){ try{ localStorage.setItem(ATTEMPT_KEY, JSON.stringify(o)); }catch(e){} }
-function getAttempt(code, name){ return loadAttempts()[attemptKey(code, name)] || null; }
+function getAttempt(code, name){ return findAttemptRec(loadAttempts(), code); }
 function markAttemptUsed(){
   try{
     if(!S || !S.exam || !S.exam.code || !S.studentName){ return; }
-    var all = loadAttempts(), k = attemptKey(S.exam.code, S.studentName), prev = all[k];
-    all[k] = { code: S.exam.code, name: S.studentName, cls: S.studentClass || "", count: (prev && prev.count ? prev.count : 0) + 1, lastAt: new Date().toISOString() };
+    var all = loadAttempts(), code = String(S.exam.code).toUpperCase(), prev = findAttemptRec(all, code);
+    for(var k in all){ var r = all[k]; if(r && String(r.code || "").toUpperCase() === code){ delete all[k]; } } /* fold legacy name-keyed records into the one device record */
+    all[attemptKey(code)] = { code: S.exam.code, name: (prev && prev.name) ? prev.name : S.studentName, cls: (prev && prev.cls) ? prev.cls : (S.studentClass || ""), count: (prev && prev.count ? prev.count : 0) + 1, lastAt: new Date().toISOString() };
     saveAttempts(all);
   }catch(e){}
 }
@@ -10964,7 +10972,11 @@ function attemptGate(code, name, proceed){
   var rec = getAttempt(code, name);
   if(!rec){ proceed(); return; }
   redoPending = { code: code, proceed: proceed };
-  $("redo-text").innerHTML = "<b>" + esc(name) + "</b> already started <b>" + esc(code) + "</b> on this phone. Each student can do an exam <b>once</b>.<br><br>To do it again, ask your teacher for the <b>re-attempt password for " + esc(code) + "</b> and type it here:";
+  var firstName = (rec && rec.name) ? rec.name : name;
+  var whoLine = (normName(firstName) !== normName(name))
+    ? "<b>" + esc(code) + "</b> was already started on this phone by <b>" + esc(firstName) + "</b>. Each exam can be done <b>once</b> on a phone, under any name."
+    : "<b>" + esc(name) + "</b> already started <b>" + esc(code) + "</b> on this phone. Each exam can be done <b>once</b> on a phone, under any name.";
+  $("redo-text").innerHTML = whoLine + "<br><br>To do it again, ask your teacher for the <b>re-attempt password for " + esc(code) + "</b> and type it here:";
   $("redo-pw").value = "";
   $("redo-err").style.display = "none";
   $("redo-overlay").classList.add("show");
