@@ -27456,15 +27456,20 @@ function showRole(r){
   $("panel-teachergate").style.display = locked ? "block":"none";
   renderExamLists(); /* refresh so new uploads / removals show without a rebuild */
 }
+var TEACHER_PW_HASH = "d08599c2a0edcf3049c73def6dd113c8801817872d8b76f42887f7be4e466755";
 function unlockTeacher(){
-  if($("teacherGatePw").value==="TeacherSP"){
-    sessionStorage.setItem("lockdownTeacherOK","1");
-    $("teacherGateErr").style.display="none";
-    $("teacherGatePw").value="";
-    showRole("teacher");
-  } else {
-    $("teacherGateErr").style.display="block";
-  }
+  var typed = $("teacherGatePw").value, err = $("teacherGateErr");
+  var done = function(ok){
+    if(ok){
+      sessionStorage.setItem("lockdownTeacherOK","1");
+      err.style.display = "none";
+      $("teacherGatePw").value = "";
+      showRole("teacher");
+    } else {
+      err.style.display = "block";
+    }
+  };
+  sha256Hex(typed).then(function(h){ done(h === TEACHER_PW_HASH); }).catch(function(){ done(false); });
 }
 function renderExamLists(){
   var allExams={}; Object.keys(EXAMS).forEach(function(k){ allExams[k]=EXAMS[k]; }); Object.keys(BAKED_EXAMS).forEach(function(k){ allExams[k]=BAKED_EXAMS[k]; });
