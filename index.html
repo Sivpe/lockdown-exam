@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0B6E5D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lockdown Exam">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Lockdown Exam — Secure Test Hall</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,6 +65,9 @@
   .btn.secondary{ background:var(--surface2); color:var(--ink); border:1.5px solid var(--line); }
   .btn.danger{ background:var(--danger); color:#fff; }
   .btn.small{ min-height:48px; font-size:15px; width:auto; padding:10px 16px; }
+  /* Install-app row (student start screen only) — subtle, under the start form */
+  #install-row{ margin-top:14px; text-align:center; }
+  #ios-install-card{ display:none; margin-top:12px; padding:12px 14px; border:1.5px solid var(--line); border-radius:10px; background:var(--surface2); font-size:14.5px; text-align:left; line-height:1.6; }
   .btn:disabled{ opacity:.45; cursor:not-allowed; }
   .btnrow{ display:flex; gap:10px; margin-top:16px; }
   .btnrow .btn{ flex:1; }
@@ -263,6 +273,10 @@
           <button class="btn" onclick="goToRules()">Continue to exam rules →</button>
         </div>
         <p class="small-note">📱 Made for phones. You will answer <b>one question at a time</b>, with a timer at the top — just like a real exam.</p>
+        <div id="install-row" style="display:none;">
+          <button class="btn secondary small" id="install-btn" type="button" onclick="onInstallTap()">📲 Install app — add to Home Screen</button>
+          <div id="ios-install-card"><b>📲 Add Lockdown Exam to your Home Screen</b><br>1. Tap <b>Share</b> (the square with an arrow) at the bottom of Safari.<br>2. Tap <b>Add to Home Screen</b>, then tap <b>Add</b>.<br>3. Open the exam from the new icon — it opens full screen, like an app.</div>
+        </div>
       </div>
     </div>
 
@@ -28597,6 +28611,53 @@ loadStoredFiles();
     if(ci.value.trim()){ studentFileId=null; document.querySelectorAll("#exam-list .exam-pick").forEach(function(p){ if(p.getAttribute("data-file")) p.classList.remove("on"); }); }
   }); }
 })();
+/* ================= INSTALL APP (PWA) =================
+   Android/Chrome: beforeinstallprompt -> native install prompt.
+   iPhone/iPad: iOS Safari has no beforeinstallprompt, so the same
+   button opens a small "Share > Add to Home Screen" card instead.
+   Hidden entirely when already running installed. This never touches
+   exam state, strikes, the timer or the attempt lock. */
+(function(){
+  /* Service worker: installability only (sw.js caches nothing). */
+  try{
+    if("serviceWorker" in navigator){
+      window.addEventListener("load", function(){
+        try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){}
+      });
+    }
+  }catch(e){}
+  var row=$("install-row"), btn=$("install-btn"), card=$("ios-install-card");
+  if(!row || !btn) return;
+  var isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent || "");
+  var installed=(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  if(installed) return; /* already installed: no button at all */
+  var deferredPrompt=null;
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferredPrompt=e;
+    row.style.display="block";
+  });
+  window.addEventListener("appinstalled", function(){
+    row.style.display="none";
+    deferredPrompt=null;
+  });
+  if(isIOS){ row.style.display="block"; }
+  window._lkInstall={ isIOS:isIOS,
+    toggleCard:function(){ if(card) card.style.display=(card.style.display==="block")?"none":"block"; },
+    prompt:function(){
+      if(deferredPrompt){
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function(){ deferredPrompt=null; row.style.display="none"; }).catch(function(){});
+      }
+    }
+  };
+})();
+function onInstallTap(){
+  var h=window._lkInstall;
+  if(!h) return;
+  if(h.isIOS){ h.toggleCard(); } else { h.prompt(); }
+}
+
 installLockdown();
 </script>
 </body>
